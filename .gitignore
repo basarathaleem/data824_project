@@ -1,0 +1,6 @@
+data.csv
+final_project.docx
+final_project.pdf
+*.RData
+.Rhistory
+.Rproj.user/
