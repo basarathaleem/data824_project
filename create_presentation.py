@@ -59,7 +59,7 @@ slides = [
         "What the Application Does",
         [
             "The app lets users choose one chronic disease indicator at a time.",
-            "Users can compare locations, look at trends, and compare population groups.",
+            "Users can compare locations, view a map, look at trends, and compare population groups.",
             "Users should expect an exploratory tool, not a prediction model.",
         ],
     ),
@@ -96,6 +96,7 @@ slides = [
         [
             "Overview tab: basic dataset summary.",
             "State Comparison tab: top locations for the selected indicator.",
+            "Map tab: selected indicator values shown on a U.S. map.",
             "Trend tab: average values over time.",
             "Population Groups tab: group comparison chart.",
             "Data tab: searchable filtered data table.",
@@ -110,14 +111,22 @@ slides = [
         ],
     ),
     (
-        "Visualization 2: Trend Over Time",
+        "Visualization 2: Map Dashboard",
+        [
+            "The map shows selected indicator values across U.S. states.",
+            "Darker colors show higher values for the selected measure.",
+            "This helps users see geographic patterns quickly.",
+        ],
+    ),
+    (
+        "Visualization 3: Trend Over Time",
         [
             "The line chart shows the average value over years for the selected indicator.",
             "This helps show whether the indicator is increasing, decreasing, or staying similar.",
         ],
     ),
     (
-        "Visualization 3: Population Groups",
+        "Visualization 4: Population Groups",
         [
             "The bar chart compares average values across groups such as sex, age, or race and ethnicity.",
             "This helps show possible differences between groups.",

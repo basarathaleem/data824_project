@@ -36,13 +36,14 @@ The data were downloaded as a CSV file from Data.gov and saved as `data.csv`. Th
 
 ## App Design
 
-The app will have five simple parts:
+The app will have six simple parts:
 
 1. Overview of the dataset
 2. State comparison chart
-3. Time trend chart
-4. Population group comparison
-5. Searchable data table
+3. Map dashboard
+4. Time trend chart
+5. Population group comparison
+6. Searchable data table
 
 ## Data Analysis
 
@@ -76,9 +77,10 @@ The app will help answer these questions:
 The app will use a small set of visualizations that match the project instructions:
 
 1. Bar chart for state comparison
-2. Line chart for trends over time
-3. Bar chart for population group comparison
-4. Data table for detailed review
+2. Map dashboard for geographic comparison
+3. Line chart for trends over time
+4. Bar chart for population group comparison
+5. Data table for detailed review
 
 ## Data Presentation
 

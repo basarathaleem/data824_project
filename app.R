@@ -40,6 +40,7 @@ ui <- fluidPage(
       tabsetPanel(
         tabPanel("Overview", br(), verbatimTextOutput("overview")),
         tabPanel("State Comparison", br(), plotlyOutput("state_plot", height = "650px")),
+        tabPanel("Map", br(), plotlyOutput("map_plot", height = "650px")),
         tabPanel("Trend", br(), plotlyOutput("trend_plot", height = "500px")),
         tabPanel("Population Groups", br(), plotlyOutput("group_plot", height = "500px")),
         tabPanel("Data", br(), DTOutput("data_table"))
@@ -147,6 +148,33 @@ server <- function(input, output, session) {
       theme_minimal()
 
     ggplotly(p, tooltip = "text")
+  })
+
+  output$map_plot <- renderPlotly({
+    validate(need(nrow(filtered_data()) > 0, "No map data are available for this selection."))
+
+    map_data <- filtered_data() %>%
+      filter(nchar(.data$LocationAbbr) == 2) %>%
+      group_by(.data$LocationAbbr, .data$LocationDesc) %>%
+      summarise(DataValueAlt = mean(.data$DataValueAlt, na.rm = TRUE), .groups = "drop")
+
+    validate(need(nrow(map_data) > 0, "No state map data are available for this selection."))
+
+    plot_ly(
+      map_data,
+      type = "choropleth",
+      locationmode = "USA-states",
+      locations = ~LocationAbbr,
+      z = ~DataValueAlt,
+      text = ~paste(LocationDesc, "<br>", input$value_type, ": ", round(DataValueAlt, 2)),
+      colorscale = "Blues",
+      marker = list(line = list(color = "white", width = 1)),
+      colorbar = list(title = input$value_type)
+    ) %>%
+      layout(
+        title = "Map Dashboard",
+        geo = list(scope = "usa", projection = list(type = "albers usa"))
+      )
   })
 
   output$trend_plot <- renderPlotly({

@@ -22,6 +22,7 @@ The app lets users:
 
 - Select a chronic disease topic and question
 - Compare states for a selected year
+- View a map dashboard of state values
 - View changes over time
 - Compare population groups
 - Search the filtered data table
