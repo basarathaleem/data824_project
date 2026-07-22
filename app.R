@@ -29,9 +29,9 @@ ui <- fluidPage(
     sidebarPanel(
       selectInput("topic", "Topic", choices = sort(unique(cdi$Topic))),
       uiOutput("question_ui"),
-      selectInput("value_type", "Value type", choices = sort(unique(cdi$DataValueType))),
+      uiOutput("value_type_ui"),
       uiOutput("year_ui"),
-      selectInput("strat_cat", "Population group", choices = sort(unique(cdi$StratificationCategory1))),
+      uiOutput("strat_cat_ui"),
       uiOutput("strat_ui"),
       width = 3
     ),
@@ -55,7 +55,8 @@ server <- function(input, output, session) {
   })
 
   output$question_ui <- renderUI({
-    selectInput("question", "Question", choices = sort(unique(topic_data()$Question)))
+    questions <- sort(unique(topic_data()$Question))
+    selectInput("question", "Question", choices = questions, selected = questions[1])
   })
 
   question_data <- reactive({
@@ -63,28 +64,57 @@ server <- function(input, output, session) {
     topic_data() %>% filter(.data$Question == input$question)
   })
 
+  output$value_type_ui <- renderUI({
+    value_types <- question_data() %>%
+      filter(!is.na(.data$DataValueType), .data$DataValueType != "") %>%
+      pull(.data$DataValueType) %>%
+      unique() %>%
+      sort()
+
+    selectInput("value_type", "Value type", choices = value_types, selected = value_types[1])
+  })
+
+  value_type_data <- reactive({
+    req(input$value_type)
+    question_data() %>% filter(.data$DataValueType == input$value_type)
+  })
+
   output$year_ui <- renderUI({
-    selectInput("year", "Year", choices = sort(unique(question_data()$YearStart), decreasing = TRUE))
+    years <- sort(unique(value_type_data()$YearStart), decreasing = TRUE)
+    selectInput("year", "Year", choices = years, selected = years[1])
+  })
+
+  year_data <- reactive({
+    req(input$year)
+    value_type_data() %>% filter(.data$YearStart == as.integer(input$year))
+  })
+
+  output$strat_cat_ui <- renderUI({
+    strat_categories <- year_data() %>%
+      filter(!is.na(.data$StratificationCategory1), .data$StratificationCategory1 != "") %>%
+      pull(.data$StratificationCategory1) %>%
+      unique() %>%
+      sort()
+
+    selectInput("strat_cat", "Population group", choices = strat_categories, selected = strat_categories[1])
   })
 
   output$strat_ui <- renderUI({
     req(input$strat_cat)
-    values <- question_data() %>%
+    values <- year_data() %>%
       filter(.data$StratificationCategory1 == input$strat_cat) %>%
       pull(.data$Stratification1) %>%
       unique() %>%
       sort()
 
-    selectInput("strat", "Group", choices = values)
+    selectInput("strat", "Group", choices = values, selected = values[1])
   })
 
   filtered_data <- reactive({
     req(input$question, input$value_type, input$year, input$strat_cat, input$strat)
 
-    question_data() %>%
+    year_data() %>%
       filter(
-        .data$DataValueType == input$value_type,
-        .data$YearStart == input$year,
         .data$StratificationCategory1 == input$strat_cat,
         .data$Stratification1 == input$strat
       )
@@ -103,6 +133,8 @@ server <- function(input, output, session) {
   })
 
   output$state_plot <- renderPlotly({
+    validate(need(nrow(filtered_data()) > 0, "No data are available for this selection."))
+
     plot_data <- filtered_data() %>%
       arrange(desc(.data$DataValueAlt)) %>%
       slice_head(n = 25) %>%
@@ -129,6 +161,8 @@ server <- function(input, output, session) {
       group_by(.data$YearStart) %>%
       summarise(average_value = mean(.data$DataValueAlt, na.rm = TRUE), .groups = "drop")
 
+    validate(need(nrow(plot_data) > 0, "No trend data are available for this selection."))
+
     p <- ggplot(plot_data, aes(x = .data$YearStart, y = .data$average_value)) +
       geom_line(color = "darkgreen", linewidth = 1) +
       geom_point(color = "darkgreen", size = 2) +
@@ -146,10 +180,14 @@ server <- function(input, output, session) {
         .data$DataValueType == input$value_type,
         .data$YearStart == input$year,
         .data$StratificationCategory1 == input$strat_cat
-      )
+      ) %>%
+      group_by(.data$Stratification1) %>%
+      summarise(average_value = mean(.data$DataValueAlt, na.rm = TRUE), .groups = "drop")
 
-    p <- ggplot(plot_data, aes(x = .data$Stratification1, y = .data$DataValueAlt, fill = .data$Stratification1)) +
-      geom_boxplot(show.legend = FALSE) +
+    validate(need(nrow(plot_data) > 0, "No group data are available for this selection."))
+
+    p <- ggplot(plot_data, aes(x = .data$Stratification1, y = .data$average_value, fill = .data$Stratification1)) +
+      geom_col(show.legend = FALSE) +
       labs(x = "Group", y = input$value_type, title = "Comparison by Population Group") +
       theme_minimal() +
       theme(axis.text.x = element_text(angle = 35, hjust = 1))
@@ -158,18 +196,20 @@ server <- function(input, output, session) {
   })
 
   output$data_table <- renderDT({
+    validate(need(nrow(filtered_data()) > 0, "No data are available for this selection."))
+
     filtered_data() %>%
-      select(
-        .data$YearStart,
-        .data$LocationDesc,
-        .data$Topic,
-        .data$Question,
-        .data$DataValueType,
-        .data$DataValueAlt,
-        .data$StratificationCategory1,
-        .data$Stratification1,
-        .data$DataValueFootnote
-      ) %>%
+      select(all_of(c(
+        "YearStart",
+        "LocationDesc",
+        "Topic",
+        "Question",
+        "DataValueType",
+        "DataValueAlt",
+        "StratificationCategory1",
+        "Stratification1",
+        "DataValueFootnote"
+      ))) %>%
       datatable(options = list(pageLength = 10, scrollX = TRUE))
   })
 }
