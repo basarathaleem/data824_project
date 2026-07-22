@@ -5,6 +5,8 @@ from pptx.enum.text import PP_ALIGN
 TITLE = "U.S. Chronic Disease Indicators Explorer"
 GITHUB_LINK = "https://github.com/basarathaleem/data824_project"
 DATA_LINK = "https://catalog.data.gov/dataset/u-s-chronic-disease-indicators"
+CDC_LINK = "https://www.cdc.gov/cdi/about/index.html"
+OUTPUT_FILE = "presentation/capstone_presentation_updated.pptx"
 
 slides = [
     (
@@ -16,20 +18,33 @@ slides = [
         ],
     ),
     (
-        "Background",
+        "Background and Literature Review",
         [
             "Chronic diseases are important public health problems in the United States.",
-            "The burden can be different by state, year, and population group.",
-            "A simple app can make the CDC data easier to explore.",
+            "CDC describes CDI as surveillance data for tracking chronic diseases and risk factors.",
+            "Public health professionals, researchers, and policymakers can use CDI data at national and state levels.",
+            "The indicators use standardized definitions so places can be compared.",
+            CDC_LINK,
         ],
     ),
     (
         "Data Source",
         [
             "Source: CDC U.S. Chronic Disease Indicators from Data.gov.",
-            "Local file: data.csv.",
+            "The data are downloaded as data.csv.",
+            "CDI combines estimates from surveys, vital records, and administrative data.",
             "The file has 398,793 rows, 19 topics, 108 questions, 55 locations, and years from 2015 to 2023.",
             DATA_LINK,
+        ],
+    ),
+    (
+        "Project Steps Required",
+        [
+            "Literature review: CDC CDI background and purpose.",
+            "Design: simple Shiny app with filters and tabs.",
+            "Data collection: CSV downloaded from Data.gov.",
+            "Data analysis: compare indicators by state, year, and group.",
+            "Data presentation: Shiny app and PowerPoint presentation.",
         ],
     ),
     (
@@ -41,22 +56,49 @@ slides = [
         ],
     ),
     (
-        "App Features",
+        "What the Application Does",
         [
-            "Overview of the dataset.",
-            "State comparison chart.",
-            "Trend over time chart.",
-            "Population group comparison.",
-            "Searchable data table.",
+            "The app lets users choose one chronic disease indicator at a time.",
+            "Users can compare locations, look at trends, and compare population groups.",
+            "Users should expect an exploratory tool, not a prediction model.",
         ],
     ),
     (
-        "Data Preparation",
+        "Design",
         [
+            "Sidebar filters control the selected topic, question, value type, year, and group.",
+            "Tabs keep the app organized and easy to use.",
+            "Dropdowns update based on valid data choices.",
+            "The design stays focused on the final project instructions.",
+        ],
+    ),
+    (
+        "Data Collection and Preparation",
+        [
+            "The CSV file was downloaded from Data.gov.",
             "Keep the columns needed for the app.",
             "Convert values and confidence limits to numeric fields.",
             "Remove rows without numeric data values for charts.",
             "Save a cleaned RDS file so the app loads faster.",
+        ],
+    ),
+    (
+        "Data Analysis",
+        [
+            "The analysis uses filtering, grouping, summarizing, and visualization.",
+            "The app compares selected indicators across locations.",
+            "The app shows average trends over time.",
+            "The app compares values across available population groups.",
+        ],
+    ),
+    (
+        "Data Presentation in the App",
+        [
+            "Overview tab: basic dataset summary.",
+            "State Comparison tab: top locations for the selected indicator.",
+            "Trend tab: average values over time.",
+            "Population Groups tab: group comparison chart.",
+            "Data tab: searchable filtered data table.",
         ],
     ),
     (
@@ -77,8 +119,17 @@ slides = [
     (
         "Visualization 3: Population Groups",
         [
-            "The boxplot compares values across groups such as sex, age, or race and ethnicity.",
+            "The bar chart compares average values across groups such as sex, age, or race and ethnicity.",
             "This helps show possible differences between groups.",
+        ],
+    ),
+    (
+        "Insights From the App",
+        [
+            "Users can see which locations have higher values for a selected indicator.",
+            "Users can see whether an indicator changes across available years.",
+            "Users can see whether population groups differ for the same indicator.",
+            "These insights can support public health discussion and planning.",
         ],
     ),
     (
@@ -110,8 +161,9 @@ slides = [
         "Links",
         [
             f"GitHub repository: {GITHUB_LINK}",
-            "Product Development: Shiny app files are included in the repository.",
+            f"Product Development: {GITHUB_LINK}",
             f"Data source: {DATA_LINK}",
+            f"CDC CDI background: {CDC_LINK}",
         ],
     ),
 ]
@@ -143,5 +195,5 @@ for index, (title, bullets) in enumerate(slides):
     slide.shapes.title.text_frame.paragraphs[0].font.size = Pt(36)
     slide.shapes.title.text_frame.paragraphs[0].font.bold = True
 
-prs.save("presentation/capstone_presentation.pptx")
-print("Created presentation/capstone_presentation.pptx")
+prs.save(OUTPUT_FILE)
+print(f"Created {OUTPUT_FILE}")

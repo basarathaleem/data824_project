@@ -8,6 +8,18 @@ U.S. Chronic Disease Indicators Explorer
 
 The goal is to create a Shiny app that helps users explore chronic disease indicators across U.S. states, years, and population groups.
 
+The app is meant for a simple public health presentation. A user can choose an indicator and see how values differ by location, time, and population group.
+
+## Literature Review and Background
+
+The CDC describes Chronic Disease Indicators as surveillance indicators for chronic diseases and their risk factors. CDC says CDI data can be used by public health professionals, researchers, and policymakers to track chronic disease and risk factors at national and state levels.
+
+CDI combines estimates from surveys, vital records, and administrative data. The indicators use standardized definitions so that comparisons can be made across national and state levels.
+
+CDC CDI page:
+
+https://www.cdc.gov/cdi/about/index.html
+
 ## Data
 
 The data file is `data.csv`, downloaded from Data.gov:
@@ -18,6 +30,10 @@ The dataset comes from the CDC U.S. Chronic Disease Indicators. It includes chro
 
 In this file there are 398,793 rows, 19 topics, 108 questions, 55 locations, and years from 2015 to 2023.
 
+## Data Collection
+
+The data were downloaded as a CSV file from Data.gov and saved as `data.csv`. The raw file is kept locally because it is large. The GitHub repository includes the cleaned file `clean_cdi.rds` and the script used to create it.
+
 ## App Design
 
 The app will have five simple parts:
@@ -27,6 +43,10 @@ The app will have five simple parts:
 3. Time trend chart
 4. Population group comparison
 5. Searchable data table
+
+## Data Analysis
+
+The analysis is based on filtering and summarizing the CDI data. The app does not try to prove causes. It helps users compare selected indicators across locations, years, and groups.
 
 ## Analysis Questions
 
@@ -57,8 +77,14 @@ The app will use a small set of visualizations that match the project instructio
 
 1. Bar chart for state comparison
 2. Line chart for trends over time
-3. Boxplot for population group comparison
+3. Bar chart for population group comparison
 4. Data table for detailed review
+
+## Data Presentation
+
+The Shiny app presents the data through a small number of tabs. This keeps the product simple and focused on the assignment instructions.
+
+The PowerPoint presentation explains the background, data source, app design, analysis, visualizations, principles, story, limitations, GitHub repository, and product link.
 
 ## Presentation Story
 
@@ -69,5 +95,17 @@ The story of the project is that chronic disease burden is not the same across a
 - Shiny app: `app.R`
 - Data preparation script: `data_prep.R`
 - Project plan: `project_plan.md`
-- PowerPoint presentation: `presentation/capstone_presentation.pptx`
-- GitHub repository link
+- PowerPoint presentation: `presentation/capstone_presentation_updated.pptx`
+- GitHub repository link: https://github.com/basarathaleem/data824_project
+- Product Development link: https://github.com/basarathaleem/data824_project
+
+## Requirement Checklist
+
+- Literature review: covered in the background section
+- Design: covered in the app design section
+- Data collection: covered in the data collection section
+- Data analysis: covered in the data analysis section
+- Data presentation: covered in the Shiny app and PowerPoint
+- App description: covered in the README and presentation
+- Data source: CDC and Data.gov links included
+- GitHub deployment: repository link included
