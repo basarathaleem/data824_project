@@ -7,6 +7,7 @@ library(DT)
 library(tidyr)
 library(stringr)
 
+# This loads the cleaned data for the app.
 load_cdi_data <- function() {
   if (file.exists("clean_cdi.rds")) {
     return(readRDS("clean_cdi.rds"))
@@ -22,6 +23,7 @@ load_cdi_data <- function() {
 
 cdi <- load_cdi_data()
 
+# This is the page layout and the filters users see.
 ui <- fluidPage(
   titlePanel("U.S. Chronic Disease Indicators Explorer"),
 
@@ -50,21 +52,26 @@ ui <- fluidPage(
   )
 )
 
+# This controls what the app does after the user makes choices.
 server <- function(input, output, session) {
+  # Start with the selected topic.
   topic_data <- reactive({
     cdi %>% filter(.data$Topic == input$topic)
   })
 
+  # Show only questions that belong to the selected topic.
   output$question_ui <- renderUI({
     questions <- sort(unique(topic_data()$Question))
     selectInput("question", "Question", choices = questions, selected = questions[1])
   })
 
+  # Keep only rows for the selected question.
   question_data <- reactive({
     req(input$question)
     topic_data() %>% filter(.data$Question == input$question)
   })
 
+  # Show value types that work for the selected question.
   output$value_type_ui <- renderUI({
     value_types <- question_data() %>%
       filter(!is.na(.data$DataValueType), .data$DataValueType != "") %>%
@@ -75,21 +82,25 @@ server <- function(input, output, session) {
     selectInput("value_type", "Value type", choices = value_types, selected = value_types[1])
   })
 
+  # Keep only rows for the selected value type.
   value_type_data <- reactive({
     req(input$value_type)
     question_data() %>% filter(.data$DataValueType == input$value_type)
   })
 
+  # Show years that exist for the selected value type.
   output$year_ui <- renderUI({
     years <- sort(unique(value_type_data()$YearStart), decreasing = TRUE)
     selectInput("year", "Year", choices = years, selected = years[1])
   })
 
+  # Keep only rows for the selected year.
   year_data <- reactive({
     req(input$year)
     value_type_data() %>% filter(.data$YearStart == as.integer(input$year))
   })
 
+  # Show the population group options for the selected year.
   output$strat_cat_ui <- renderUI({
     strat_categories <- year_data() %>%
       filter(!is.na(.data$StratificationCategory1), .data$StratificationCategory1 != "") %>%
@@ -100,6 +111,7 @@ server <- function(input, output, session) {
     selectInput("strat_cat", "Population group", choices = strat_categories, selected = strat_categories[1])
   })
 
+  # Show the group choices inside the selected population group.
   output$strat_ui <- renderUI({
     req(input$strat_cat)
     values <- year_data() %>%
@@ -111,6 +123,7 @@ server <- function(input, output, session) {
     selectInput("strat", "Group", choices = values, selected = values[1])
   })
 
+  # This is the final filtered data used by most tabs.
   filtered_data <- reactive({
     req(input$question, input$value_type, input$year, input$strat_cat, input$strat)
 
@@ -121,6 +134,7 @@ server <- function(input, output, session) {
       )
   })
 
+  # This gives a quick summary of the data and current choices.
   output$overview <- renderPrint({
     cat("Dataset summary\n")
     cat("Rows:", nrow(cdi), "\n")
@@ -133,6 +147,7 @@ server <- function(input, output, session) {
     cat("Question:", input$question, "\n")
   })
 
+  # This chart shows the top locations for the selected indicator.
   output$state_plot <- renderPlotly({
     validate(need(nrow(filtered_data()) > 0, "No data are available for this selection."))
 
@@ -150,6 +165,7 @@ server <- function(input, output, session) {
     ggplotly(p, tooltip = "text")
   })
 
+  # This map shows state values for the selected indicator.
   output$map_plot <- renderPlotly({
     validate(need(nrow(filtered_data()) > 0, "No map data are available for this selection."))
 
@@ -177,6 +193,7 @@ server <- function(input, output, session) {
       )
   })
 
+  # This chart shows the average value over time.
   output$trend_plot <- renderPlotly({
     req(input$strat_cat, input$strat)
 
@@ -200,6 +217,7 @@ server <- function(input, output, session) {
     ggplotly(p)
   })
 
+  # This chart compares the selected population groups.
   output$group_plot <- renderPlotly({
     req(input$question, input$value_type, input$year, input$strat_cat)
 
@@ -223,6 +241,7 @@ server <- function(input, output, session) {
     ggplotly(p)
   })
 
+  # This table shows the rows behind the charts.
   output$data_table <- renderDT({
     validate(need(nrow(filtered_data()) > 0, "No data are available for this selection."))
 

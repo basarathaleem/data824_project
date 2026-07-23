@@ -1,16 +1,19 @@
-# Prepare the CDC Chronic Disease Indicators data.
+# This file cleans the CDC Chronic Disease Indicators data for the app.
 
 library(dplyr)
 library(readr)
 library(stringr)
 
+# These are the input and output files.
 raw_file <- "data.csv"
 clean_file <- "clean_cdi.rds"
 
+# Stop if the raw data file is not in this folder.
 if (!file.exists(raw_file)) {
   stop("Download data.csv from Data.gov and place it in the final_project folder.")
 }
 
+# These are the columns needed for the dashboard.
 keep_cols <- c(
   "YearStart",
   "YearEnd",
@@ -33,6 +36,7 @@ keep_cols <- c(
   "QuestionID"
 )
 
+# Read the raw file, keep useful columns, and clean the values.
 cdi <- read_csv(raw_file, show_col_types = FALSE) %>%
   select(any_of(keep_cols)) %>%
   mutate(
@@ -47,8 +51,10 @@ cdi <- read_csv(raw_file, show_col_types = FALSE) %>%
     StratificationCategory1 = if_else(is.na(StratificationCategory1) | StratificationCategory1 == "", "Overall", StratificationCategory1),
     Stratification1 = if_else(is.na(Stratification1) | Stratification1 == "", "Overall", Stratification1)
   ) %>%
+  # Keep rows that can be used in charts.
   filter(!is.na(DataValueAlt), !is.na(YearStart), !is.na(LocationDesc))
 
+# Save the smaller cleaned file so the app loads faster.
 saveRDS(cdi, clean_file)
 
 message("Saved cleaned data to ", clean_file)
