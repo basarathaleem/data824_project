@@ -38,6 +38,45 @@ slides = [
         ],
     ),
     (
+        "Data at a Glance",
+        [
+            "Raw CSV rows: 398,793.",
+            "Cleaned app data: 272,036 usable rows after numeric filtering.",
+            "Years covered: 2015 through 2023.",
+            "Locations covered: 55 states, territories, and national-level locations.",
+            "Content covered: 19 topics and 108 indicator questions.",
+        ],
+    ),
+    (
+        "Main Topics in the Data",
+        [
+            "Cardiovascular Disease has the largest number of usable records.",
+            "Other large topics include Nutrition, Physical Activity, and Weight Status, Health Status, COPD, Alcohol, and Cancer.",
+            "The app also includes Diabetes, Mental Health, Immunization, Tobacco, Oral Health, Arthritis, and Non-Medical Factors.",
+            "This makes the dataset broad enough for a public health data product.",
+        ],
+    ),
+    (
+        "Measures and Population Groups",
+        [
+            "Common measures include Crude Prevalence, Age-adjusted Prevalence, Crude Rate, Age-adjusted Rate, and Number.",
+            "The app keeps the value type as a filter because indicators use different measurement scales.",
+            "Population groups include Race/Ethnicity, Sex, Age, Overall, and Grade.",
+            "These filters help users look at possible health differences across groups.",
+        ],
+    ),
+    (
+        "Example Indicator Questions",
+        [
+            "High blood pressure among adults.",
+            "Diabetes among adults.",
+            "Depression among adults.",
+            "Life expectancy at birth.",
+            "Influenza vaccination among adults.",
+            "Mammography use among women aged 50 to 74 years.",
+        ],
+    ),
+    (
         "Project Steps Required",
         [
             "Literature review: CDC CDI background and purpose.",
@@ -53,6 +92,7 @@ slides = [
             "Create a Shiny app for exploring chronic disease indicators.",
             "Let users filter by topic, question, year, value type, and population group.",
             "Show clear charts and tables that support basic public health analysis.",
+            "Keep the product simple enough for a class presentation but useful enough to explore real data.",
         ],
     ),
     (
@@ -61,6 +101,7 @@ slides = [
             "The app lets users choose one chronic disease indicator at a time.",
             "Users can compare locations, view a map, look at trends, and compare population groups.",
             "Users should expect an exploratory tool, not a prediction model.",
+            "The app is useful for quickly finding patterns before doing deeper statistical analysis.",
         ],
     ),
     (
@@ -70,6 +111,7 @@ slides = [
             "Tabs keep the app organized and easy to use.",
             "Dropdowns update based on valid data choices.",
             "The design stays focused on the final project instructions.",
+            "This prevents users from selecting combinations that do not exist in the dataset.",
         ],
     ),
     (
@@ -80,6 +122,7 @@ slides = [
             "Convert values and confidence limits to numeric fields.",
             "Remove rows without numeric data values for charts.",
             "Save a cleaned RDS file so the app loads faster.",
+            "Keep the raw CSV out of GitHub because it is large, but keep the script that recreates the clean data.",
         ],
     ),
     (
@@ -89,6 +132,7 @@ slides = [
             "The app compares selected indicators across locations.",
             "The app shows average trends over time.",
             "The app compares values across available population groups.",
+            "The app uses the same selected indicator across charts so the story stays consistent.",
         ],
     ),
     (
@@ -108,6 +152,7 @@ slides = [
             "The bar chart ranks locations for the selected indicator.",
             "This helps identify states or territories with higher values.",
             "Users can change the topic, question, year, and group.",
+            "The chart focuses on the top 25 locations so the result is readable.",
         ],
     ),
     (
@@ -116,6 +161,7 @@ slides = [
             "The map shows selected indicator values across U.S. states.",
             "Darker colors show higher values for the selected measure.",
             "This helps users see geographic patterns quickly.",
+            "The map is useful when state location matters more than ranking alone.",
         ],
     ),
     (
@@ -123,6 +169,7 @@ slides = [
         [
             "The line chart shows the average value over years for the selected indicator.",
             "This helps show whether the indicator is increasing, decreasing, or staying similar.",
+            "The trend view summarizes all available locations for the current selection.",
         ],
     ),
     (
@@ -130,6 +177,7 @@ slides = [
         [
             "The bar chart compares average values across groups such as sex, age, or race and ethnicity.",
             "This helps show possible differences between groups.",
+            "This view supports the project story about public health differences across populations.",
         ],
     ),
     (
@@ -139,6 +187,16 @@ slides = [
             "Users can see whether an indicator changes across available years.",
             "Users can see whether population groups differ for the same indicator.",
             "These insights can support public health discussion and planning.",
+            "The same app can be reused for many indicators because the controls are flexible.",
+        ],
+    ),
+    (
+        "Example Insights to Present",
+        [
+            "A high state value in the bar chart can guide where to look more closely.",
+            "The map can show whether high values are clustered in a region or scattered across the country.",
+            "The trend chart can show whether average values improved or worsened over available years.",
+            "The population group chart can show whether one group has higher average values than another.",
         ],
     ),
     (
@@ -148,6 +206,7 @@ slides = [
             "Keep labels simple and readable.",
             "Use filters so users can focus on one question at a time.",
             "Avoid unnecessary visual clutter.",
+            "Use consistent controls so users can compare the same indicator across tabs.",
         ],
     ),
     (
@@ -156,6 +215,7 @@ slides = [
             "Chronic disease indicators are not the same everywhere.",
             "The app helps users compare states, years, and population groups.",
             "This can support public health discussion and planning.",
+            "The story is about turning a large public dataset into a small, usable decision-support tool.",
         ],
     ),
     (
@@ -164,6 +224,7 @@ slides = [
             "Some indicators have missing values or footnotes.",
             "Not every question is available for every year or group.",
             "The app shows patterns, but it does not prove causes.",
+            "The app uses averages for trend and group summaries, so detailed state-level variation should still be reviewed in the data table.",
         ],
     ),
     (
@@ -199,7 +260,7 @@ for index, (title, bullets) in enumerate(slides):
             paragraph = frame.paragraphs[0] if i == 0 else frame.add_paragraph()
             paragraph.text = bullet
             paragraph.level = 0
-            paragraph.font.size = Pt(24)
+            paragraph.font.size = Pt(21)
 
     slide.shapes.title.text_frame.paragraphs[0].font.size = Pt(36)
     slide.shapes.title.text_frame.paragraphs[0].font.bold = True
